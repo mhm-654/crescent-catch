@@ -1,8 +1,8 @@
-# Crescent Loop
+# Crescent Catch
 
 Final year project, University of Birmingham (mhm499).
 
-Crescent Loop predicts whether the new crescent moon can be seen from a given place and evening, shows where to look, collects reports from people who went out to look (including "looked but didn't see it"), and compares the predictions with what people actually saw.
+Crescent Catch predicts whether the new crescent moon can be seen from a given place and evening, shows where to look, collects reports from people who went out to look (including "looked but didn't see it"), and compares the predictions with what people actually saw.
 
 ## What works in this first version
 

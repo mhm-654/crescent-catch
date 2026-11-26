@@ -27,7 +27,8 @@ If you get a `*.bham.team` domain for the front end, add it under Settings → P
 
 ## 3. API on a cloud VM (Azure for Students)
 
-1. Create a VM: Ubuntu 24.04, size B1s (free tier). Allow inbound ports 22, 80 and 443.
+1. Create a VM: Ubuntu 24.04 or later, Availability: no infrastructure redundancy. Size B1s (x64) if offered; Azure for Students often blocks it, in which case choose Arm64 with size B2pts_v2 (the API image is built for both), or try another region (Sweden Central, North Europe, East US). Make the public IP static. Allow inbound ports 22, 80 and 443.
+   If no size is offered at all, use the Oracle Cloud account (Always Free Ampere Arm VM; username `ubuntu`).
 2. Point a domain at its public IP. Ask your supervisor for a `*.bham.team` name (for example `crescent-api.bham.team`). Caddy needs a real domain to get an HTTPS certificate, and the browser will block an `http://` API from an `https://` page.
 3. On the VM:
 
@@ -58,7 +59,7 @@ Without these values the API uses an in-memory store, which is fine for a demo b
 
 ## Checklist before the meeting
 
-- [ ] CI workflow green on GitHub
-- [ ] Pages site loads and shows the Tonight card and map
+- [x] CI workflow green on GitHub
+- [x] Pages site loads and shows the Tonight card and map
 - [ ] `/health` on the API returns `ok: true`
 - [ ] Submitting a report from the Pages site shows the server's plausibility check

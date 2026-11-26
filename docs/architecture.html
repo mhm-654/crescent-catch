@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crescent Loop architecture</title>
+<style>
+  body { margin: 0; background: #fff; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  svg { display: block; }
+  .t { font-size: 20px; font-weight: 700; fill: #111827; }
+  .st { font-size: 13px; fill: #6b7280; }
+  .cn { font-size: 14px; font-weight: 700; fill: #111827; }
+  .cs { font-size: 11.5px; fill: #6b7280; }
+  .bn { font-size: 13px; font-weight: 600; fill: #111827; }
+  .bs { font-size: 11px; fill: #4b5563; }
+  .el { font-size: 11px; fill: #374151; }
+  .box { fill: #fff; stroke: #9ca3af; stroke-width: 1.2; }
+  .cont { fill: #f9fafb; stroke: #9ca3af; stroke-width: 1.2; }
+  .core { fill: #e8f0fe; stroke: #2563eb; stroke-width: 2; }
+  .ext { fill: #fff7ed; stroke: #f59e0b; stroke-width: 1.2; }
+  .gh { fill: #f3f4f6; stroke: #6b7280; stroke-width: 1.2; }
+  .ml { fill: #ecfdf5; stroke: #10b981; stroke-width: 1.2; }
+  .ln { fill: none; stroke: #6b7280; stroke-width: 1.3; marker-end: url(#a); }
+  .dash { stroke-dasharray: 5 4; }
+</style>
+</head>
+<body>
+<svg width="1200" height="760" viewBox="0 0 1200 760" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#6b7280"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="34" class="t">Crescent Loop: system architecture</text>
+  <text x="40" y="54" class="st">One shared maths package (crescent-core) runs in the browser and on the server, so a report is checked with the same code the user saw.</text>
+
+  <!-- Top bus: browser to external APIs -->
+  <path class="ln" d="M300 92 V76 H1030 V92"/>
+  <text x="560" y="70" class="el">HTTPS: cloud forecast along the line of sight, map tiles</text>
+
+  <!-- Browser -->
+  <rect x="40" y="92" width="380" height="316" rx="10" class="cont"/>
+  <text x="56" y="116" class="cn">Browser app: React + TypeScript + Vite</text>
+  <text x="56" y="133" class="cs">Static site on GitHub Pages · works offline (PWA, planned)</text>
+  <rect x="56" y="148" width="170" height="56" rx="8" class="box"/>
+  <text x="141" y="172" text-anchor="middle" class="bn">Tonight card</text>
+  <text x="141" y="189" text-anchor="middle" class="bs">zones, best time, % chance</text>
+  <rect x="234" y="148" width="170" height="56" rx="8" class="box"/>
+  <text x="319" y="172" text-anchor="middle" class="bn">Where to look</text>
+  <text x="319" y="189" text-anchor="middle" class="bs">SVG horizon view</text>
+  <rect x="56" y="214" width="170" height="56" rx="8" class="box"/>
+  <text x="141" y="238" text-anchor="middle" class="bn">Visibility map</text>
+  <text x="141" y="255" text-anchor="middle" class="bs">Leaflet + Web Worker grid</text>
+  <rect x="234" y="214" width="170" height="56" rx="8" class="box"/>
+  <text x="319" y="238" text-anchor="middle" class="bn">Report form</text>
+  <text x="319" y="255" text-anchor="middle" class="bs">seen / not seen / cloud</text>
+  <rect x="56" y="280" width="348" height="56" rx="8" class="box"/>
+  <text x="230" y="304" text-anchor="middle" class="bn">Scorecard and evening map</text>
+  <text x="230" y="321" text-anchor="middle" class="bs">accuracy and Brier score per criterion, report dots</text>
+  <rect x="56" y="346" width="348" height="48" rx="8" class="ml"/>
+  <text x="230" y="366" text-anchor="middle" class="bn">calibration.json</text>
+  <text x="230" y="383" text-anchor="middle" class="bs">trained model coefficients, bundled at build time</text>
+
+  <!-- crescent-core -->
+  <rect x="40" y="452" width="380" height="96" rx="10" class="core"/>
+  <text x="230" y="478" text-anchor="middle" class="cn">crescent-core (shared TypeScript package)</text>
+  <text x="230" y="498" text-anchor="middle" class="bs">Astronomy Engine: sun and moon positions, rise/set, new moons</text>
+  <text x="230" y="515" text-anchor="middle" class="bs">Yallop q and Odeh V · plausibility rules</text>
+  <text x="230" y="532" text-anchor="middle" class="bs">weather combination: P(see) = P(clear-sky) × P(clear line of sight)</text>
+  <path class="ln" d="M230 408 V452"/>
+  <text x="238" y="436" class="el">imports</text>
+
+  <!-- API -->
+  <rect x="490" y="92" width="350" height="250" rx="10" class="cont"/>
+  <text x="506" y="116" class="cn">API: Node.js + Fastify + Zod</text>
+  <text x="506" y="133" class="cs">Docker on Azure for Students VM · HTTPS via Caddy</text>
+  <rect x="506" y="148" width="318" height="40" rx="8" class="box"/>
+  <text x="522" y="173" class="bn">GET /predict</text><text x="640" y="173" class="bs">same maths, server side</text>
+  <rect x="506" y="196" width="318" height="40" rx="8" class="box"/>
+  <text x="522" y="221" class="bn">POST /reports</text><text x="640" y="221" class="bs">validate, plausibility check, store</text>
+  <rect x="506" y="244" width="318" height="40" rx="8" class="box"/>
+  <text x="522" y="269" class="bn">GET /reports</text><text x="640" y="269" class="bs">one evening, rounded locations</text>
+  <rect x="506" y="292" width="318" height="40" rx="8" class="box"/>
+  <text x="522" y="317" class="bn">GET /scorecard</text><text x="640" y="317" class="bs">criteria vs reports</text>
+
+  <path class="ln" d="M404 242 H506"/>
+  <text x="430" y="234" class="el">JSON</text>
+  <path class="ln" d="M490 330 H460 V500 H420"/>
+  
+  <!-- Supabase -->
+  <rect x="490" y="380" width="350" height="72" rx="10" class="box"/>
+  <text x="665" y="406" text-anchor="middle" class="cn">Supabase</text>
+  <text x="665" y="425" text-anchor="middle" class="bs">Postgres + PostGIS (reports, checks) · Auth · photo storage</text>
+  <text x="665" y="441" text-anchor="middle" class="bs">in-memory store when not configured</text>
+  <path class="ln" d="M665 342 V380"/>
+
+  <!-- External APIs -->
+  <rect x="900" y="92" width="260" height="250" rx="10" class="ext"/>
+  <text x="916" y="116" class="cn">External services (free)</text>
+  <rect x="916" y="132" width="228" height="56" rx="8" class="box"/>
+  <text x="1030" y="156" text-anchor="middle" class="bn">Open-Meteo Forecast API</text>
+  <text x="1030" y="173" text-anchor="middle" class="bs">low / mid / high cloud, hourly</text>
+  <rect x="916" y="198" width="228" height="56" rx="8" class="box"/>
+  <text x="1030" y="222" text-anchor="middle" class="bn">Open-Meteo Historical API</text>
+  <text x="1030" y="239" text-anchor="middle" class="bs">ERA5 weather since 1940</text>
+  <rect x="916" y="264" width="228" height="56" rx="8" class="box"/>
+  <text x="1030" y="288" text-anchor="middle" class="bn">OpenStreetMap tiles</text>
+  <text x="1030" y="305" text-anchor="middle" class="bs">base map for Leaflet</text>
+  <path class="ln dash" d="M824 221 H916"/>
+  <text x="846" y="213" class="el">weather</text>
+
+  <!-- Notebook -->
+  <rect x="900" y="380" width="260" height="96" rx="10" class="ml"/>
+  <text x="1030" y="404" text-anchor="middle" class="cn">Python notebook (offline)</text>
+  <text x="1030" y="423" text-anchor="middle" class="bs">pandas, scikit-learn</text>
+  <text x="1030" y="440" text-anchor="middle" class="bs">dataset: Yallop, Odeh, ICOP + reports</text>
+  <text x="1030" y="457" text-anchor="middle" class="bs">trains model, writes calibration.json</text>
+  <path class="ln" d="M840 416 H900"/>
+  <text x="848" y="408" class="el">reports</text>
+    <path class="ln" d="M1030 380 V342"/>
+  <text x="1038" y="366" class="el">ERA5 weather per row</text>
+
+  <!-- GitHub band -->
+  <rect x="40" y="590" width="1120" height="140" rx="10" class="gh"/>
+  <text x="56" y="614" class="cn">GitHub: code and CI/CD (GitHub Actions)</text>
+  <text x="56" y="631" class="cs">every push runs type-checks and unit tests; main deploys automatically</text>
+  <rect x="56" y="648" width="250" height="64" rx="8" class="box"/>
+  <text x="181" y="672" text-anchor="middle" class="bn">CI workflow</text>
+  <text x="181" y="690" text-anchor="middle" class="bs">npm ci · typecheck · Vitest · build</text>
+  <rect x="350" y="648" width="250" height="64" rx="8" class="box"/>
+  <text x="475" y="672" text-anchor="middle" class="bn">Deploy web</text>
+  <text x="475" y="690" text-anchor="middle" class="bs">build → GitHub Pages</text>
+  <rect x="644" y="648" width="250" height="64" rx="8" class="box"/>
+  <text x="769" y="672" text-anchor="middle" class="bn">Deploy API</text>
+  <text x="769" y="690" text-anchor="middle" class="bs">Docker image → GHCR → SSH to VM</text>
+  <rect x="938" y="648" width="206" height="64" rx="8" class="box"/>
+  <text x="1041" y="672" text-anchor="middle" class="bn">Repositories</text>
+  <text x="1041" y="690" text-anchor="middle" class="bs">GitHub + School GitLab</text>
+  <path class="ln" d="M306 680 H350"/>
+  <path class="ln" d="M600 680 H644"/>
+  <path class="ln dash" d="M475 648 V575 H440 V380 H420"/>
+  <text x="482" y="600" class="el">publishes the site</text>
+  <path class="ln dash" d="M769 648 V575 H870 V330 H840"/>
+  <text x="776" y="600" class="el">updates the VM</text>
+</svg>
+</body>
+</html>

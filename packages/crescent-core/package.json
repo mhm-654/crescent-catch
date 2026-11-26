@@ -1,0 +1,14 @@
+{
+  "name": "@crescent/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared crescent visibility maths: geometry, Yallop and Odeh criteria, plausibility rules, weather combination.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": { "astronomy-engine": "^2.1.19" },
+  "devDependencies": { "typescript": "^5.6.0", "vitest": "^3.0.0" }
+}

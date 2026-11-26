@@ -1,0 +1,15 @@
+{
+  "name": "crescent-loop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Predict the new crescent moon, collect sighting reports, and compare predictions with what people saw.",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev:web": "npm run dev -w @crescent/web",
+    "dev:api": "npm run dev -w @crescent/api",
+    "build": "npm run build -w @crescent/web",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": { "node": ">=20" }
+}

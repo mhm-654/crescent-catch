@@ -31,9 +31,15 @@ describe("API", () => {
         opticalAid: "binoculars",
         observedAt: "2027-02-07T17:36:00Z",
         skyClarity: "clear",
+        // 1x1 transparent PNG
+        photo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
       },
     });
     expect(ok.statusCode).toBe(201);
+    expect(ok.json().hasPhoto).toBe(true);
+    const photo = await app.inject({ method: "GET", url: `/reports/${ok.json().id}/photo` });
+    expect(photo.statusCode).toBe(200);
+    expect(photo.headers["content-type"]).toBe("image/png");
 
     const early = await app.inject({
       method: "POST",

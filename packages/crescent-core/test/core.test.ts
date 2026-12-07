@@ -140,3 +140,27 @@ describe("upcoming new moons", () => {
     expect(eveningsToTry(new Date("2027-02-06T15:57:00Z"))).toEqual(["2027-02-07", "2027-02-08"]);
   });
 });
+
+import { eveningLikelihood, likelihoodAt, moonPhase, nextNewCrescent } from "../src/index.js";
+
+describe("plain-language helpers", () => {
+  const g = crescentGeometry("2027-02-07", BIRMINGHAM)!;
+  it("rates the Ramadan evening in Birmingham as likely", () => {
+    expect(eveningLikelihood(g)).toBe("likely");
+    expect(eveningLikelihood(crescentGeometry("2027-02-06", BIRMINGHAM))).toBe("none");
+  });
+  it("says daylight before sunset, visible at best time, set after moonset", () => {
+    const ev = eveningLikelihood(g);
+    expect(likelihoodAt(g, ev, new Date(g.sunset.getTime() - 3600_000)).state).toBe("daylight");
+    expect(likelihoodAt(g, ev, g.bestTime!).likelihood).toBe("likely");
+    expect(likelihoodAt(g, ev, new Date(g.moonset!.getTime() + 60_000)).state).toBe("set");
+  });
+  it("names the moon phase", () => {
+    expect(moonPhase(g.bestTime!).name).toBe("Waxing crescent");
+    expect(moonPhase(new Date("2027-02-06T16:00:00Z")).name).toBe("New moon");
+    expect(moonPhase(new Date("2027-02-21T00:00:00Z")).name).toMatch(/Full|gibbous/);
+  });
+  it("finds the next new crescent after the Ramadan evening", () => {
+    expect(nextNewCrescent(new Date("2027-02-07T20:00:00Z"))).toMatch(/^2027-03-0[89]$/);
+  });
+});

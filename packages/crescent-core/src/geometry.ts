@@ -92,7 +92,12 @@ function topocentric(body: Body, t: AstroTime, obs: Observer) {
  * Compute the crescent geometry for the evening of `dateIso` (YYYY-MM-DD, the local
  * calendar date) at `loc`. Returns null when the sun does not set (polar day/night).
  */
-export function crescentGeometry(dateIso: string, loc: Location): CrescentGeometry | null {
+export function crescentGeometry(
+  dateIso: string,
+  loc: Location,
+  /** Optional list of known new-moon times; saves a search per call when computing a whole map. */
+  knownNewMoons?: Date[],
+): CrescentGeometry | null {
   const obs = new Observer(loc.lat, loc.lon, loc.heightM ?? 0);
   const sunset = SearchRiseSet(Body.Sun, obs, -1, localNoon(dateIso, loc.lon), 1);
   if (!sunset) return null;
@@ -125,7 +130,8 @@ export function crescentGeometry(dateIso: string, loc: Location): CrescentGeomet
   const sdTopo = sdArcmin * (1 + Math.sin(toRad(moon.hor.altitude)) * Math.sin(toRad(parallax)));
   const widthArcmin = sdTopo * (1 - Math.cos(toRad(arcl)));
 
-  const conj = previousNewMoon(t);
+  const known = knownNewMoons?.filter((d) => d.getTime() <= t.date.getTime()).pop();
+  const conj = known ? MakeTime(known) : previousNewMoon(t);
 
   return {
     sunset: sunset.date,

@@ -14,6 +14,8 @@ export interface StoredReport {
   observedAt: string;
   skyClarity: SkyClarity | null;
   notes: string | null;
+  /** Optional photo as a data URL (downscaled JPEG from the browser). */
+  photo: string | null;
   check: {
     q: number;
     yallopZone: string;
@@ -29,6 +31,7 @@ export interface StoredReport {
 export interface ReportStore {
   add(r: Omit<StoredReport, "id" | "createdAt">): Promise<StoredReport>;
   list(filter?: { eveningDate?: string }): Promise<StoredReport[]>;
+  get(id: string): Promise<StoredReport | null>;
   readonly kind: string;
 }
 
@@ -43,6 +46,9 @@ export class MemoryStore implements ReportStore {
   }
   async list(filter?: { eveningDate?: string }) {
     return this.rows.filter((r) => !filter?.eveningDate || r.eveningDate === filter.eveningDate);
+  }
+  async get(id: string) {
+    return this.rows.find((r) => r.id === id) ?? null;
   }
 }
 
@@ -64,6 +70,7 @@ export class SupabaseStore implements ReportStore {
         observed_at: r.observedAt,
         sky_clarity: r.skyClarity,
         notes: r.notes,
+        photo: r.photo,
         check_result: r.check,
       })
       .select()
@@ -78,6 +85,12 @@ export class SupabaseStore implements ReportStore {
     const { data, error } = await q;
     if (error) throw error;
     return (data ?? []).map(fromRow);
+  }
+
+  async get(id: string) {
+    const { data, error } = await this.db.from("reports").select("*").eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data ? fromRow(data) : null;
   }
 }
 
@@ -95,6 +108,7 @@ function fromRow(d: any): StoredReport {
     observedAt: d.observed_at,
     skyClarity: d.sky_clarity,
     notes: d.notes,
+    photo: d.photo ?? null,
     check: d.check_result,
   };
 }

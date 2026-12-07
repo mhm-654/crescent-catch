@@ -26,3 +26,6 @@ create index if not exists reports_location_idx on reports using gist (location)
 
 -- Only the API (service role key) writes; nobody reads the raw table directly.
 alter table reports enable row level security;
+
+-- Optional photo sent with a report (downscaled JPEG data URL). Move to Supabase Storage later.
+alter table reports add column if not exists photo text;

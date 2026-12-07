@@ -15,10 +15,16 @@ const ReportInput = z.object({
   observedAt: z.string().datetime({ offset: true }),
   skyClarity: z.enum(["clear", "hazy", "partly_cloudy", "cloudy"]).optional(),
   notes: z.string().max(1000).optional(),
+  /** Optional photo, downscaled in the browser, sent as a data URL (max ~2 MB). */
+  photo: z
+    .string()
+    .max(2_800_000)
+    .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/)
+    .optional(),
 });
 
 export function buildApp(store: ReportStore, opts: { corsOrigins?: string[]; logger?: boolean; now?: () => Date } = {}) {
-  const app = Fastify({ logger: opts.logger ?? false });
+  const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 3 * 1024 * 1024 });
   app.register(cors, { origin: opts.corsOrigins?.length ? opts.corsOrigins : true });
 
   app.get("/health", async () => ({ ok: true, store: store.kind, time: new Date().toISOString() }));
@@ -62,6 +68,7 @@ export function buildApp(store: ReportStore, opts: { corsOrigins?: string[]; log
       observedAt: r.observedAt,
       skyClarity: r.skyClarity ?? null,
       notes: r.notes ?? null,
+      photo: r.photo ?? null,
       check: {
         q: a?.q ?? NaN,
         yallopZone: a?.yallop ?? "F",
@@ -73,18 +80,28 @@ export function buildApp(store: ReportStore, opts: { corsOrigins?: string[]; log
         reasons: plaus.reasons,
       },
     });
-    return reply.code(201).send(saved);
+    const { photo: _p, ...rest } = saved;
+    return reply.code(201).send({ ...rest, hasPhoto: Boolean(saved.photo) });
   });
 
   /** Reports for one evening. Coordinates are rounded to ~0.1 degree for public display. */
   app.get("/reports", async (req) => {
     const { date } = z.object({ date: z.string().optional() }).parse(req.query);
     const rows = await store.list({ eveningDate: date });
-    return rows.map(({ notes: _notes, gpsAccuracyM: _acc, ...r }) => ({
+    return rows.map(({ notes: _notes, gpsAccuracyM: _acc, photo, ...r }) => ({
       ...r,
+      hasPhoto: Boolean(photo),
       lat: Math.round(r.lat * 10) / 10,
       lon: Math.round(r.lon * 10) / 10,
     }));
+  });
+
+  /** The photo attached to one report, if any. */
+  app.get<{ Params: { id: string } }>("/reports/:id/photo", async (req, reply) => {
+    const row = await store.get(req.params.id);
+    const m = row?.photo?.match(/^data:(image\/[a-z]+);base64,(.+)$/);
+    if (!m) return reply.code(404).send({ error: "No photo" });
+    return reply.type(m[1]).send(Buffer.from(m[2], "base64"));
   });
 
   app.get("/scorecard", async () => scorecard(await store.list()));

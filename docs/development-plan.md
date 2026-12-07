@@ -17,7 +17,7 @@ Status as of 26 November 2026 (supervisor meeting) and what comes next. Submissi
 | --- | --- |
 | Code on GitHub and School GitLab | Done |
 | CI (type-check, 22 unit tests, build) | Done, green |
-| Front end on GitHub Pages | Done, live at https://mhm-654.github.io/crescent-loop/ |
+| Front end on GitHub Pages | Done, live at https://mhm-654.github.io/crescent-catch/ |
 | Azure for Students activated | Done |
 | Cloud VM for the API | Blocked: Azure for Students would not offer B1s in any region tried. Next: try the Arm size B2pts_v2 in another region, or use the Oracle Cloud account |
 | Domain (*.bham.team) for HTTPS | To request once the VM has a static IP |

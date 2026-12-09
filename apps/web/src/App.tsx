@@ -152,6 +152,7 @@ export default function App() {
     onDate: pickDate,
     playing,
     onPlay: () => setPlaying((p) => !p),
+    location,
   };
 
   const layerSwitch = (
@@ -217,7 +218,7 @@ export default function App() {
           {!panelsOpen && (
             <div className="time-bar panel">
               <span className="strong">{dayLabel(date)}</span>
-              <TimeDateControls {...timeProps} />
+              <TimeDateControls {...timeProps} openUp />
             </div>
           )}
           <div className="legend-corner">

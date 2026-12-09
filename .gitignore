@@ -8,3 +8,7 @@ coverage/
 *.log
 notebooks/.ipynb_checkpoints/
 notebooks/.venv/
+
+# MoonCalc 6.0 (reference only; not ours to redistribute)
+moonc60/
+.*.tgz

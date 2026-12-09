@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { LIKELIHOOD_COLOUR, LIKELIHOOD_TEXT, PHASES, type Likelihood, type PhaseName } from "@crescent/core";
+import { LIKELIHOOD_COLOUR, LIKELIHOOD_TEXT, PHASES, type Likelihood, type Location, type PhaseName } from "@crescent/core";
 import { searchPlaces, type Place } from "../lib/geocode";
 import type { Verdict } from "../lib/weather";
-import { addDays, daysBetween, dayLabel, hhmmFromMinutes, shortDay, todayIso } from "../lib/time";
+import { addDays, dayLabel, hhmmFromMinutes, shortDay, todayIso } from "../lib/time";
 import { MoonIcon } from "./MoonIcon";
+import { DatePicker } from "./Calendar";
 
 const PILL_TEXT: Record<Likelihood, string> = {
   very_likely: "#0b2e16",
@@ -120,8 +121,6 @@ export function LocationPanel(props: {
 
 /* ---------- Time & date ---------- */
 
-export const DATE_RANGE = { before: 60, after: 180 };
-
 export function TimeDateControls(props: {
   date: string;
   minutes: number;
@@ -129,9 +128,9 @@ export function TimeDateControls(props: {
   onDate: (iso: string) => void;
   playing: boolean;
   onPlay: () => void;
+  location: Location;
+  openUp?: boolean;
 }) {
-  const today = todayIso();
-  const offset = daysBetween(today, props.date);
   return (
     <>
       <div className="slider-row">
@@ -156,18 +155,8 @@ export function TimeDateControls(props: {
         </button>
       </div>
       <div className="slider-row">
-        <label htmlFor="date-slider" className="slider-label">Date</label>
-        <input
-          id="date-slider"
-          type="range"
-          min={-DATE_RANGE.before}
-          max={DATE_RANGE.after}
-          step={1}
-          value={Math.max(-DATE_RANGE.before, Math.min(DATE_RANGE.after, offset))}
-          onChange={(e) => props.onDate(addDays(today, Number(e.target.value)))}
-          style={{ ["--fill" as string]: `${((offset + DATE_RANGE.before) / (DATE_RANGE.before + DATE_RANGE.after)) * 100}%` }}
-        />
-        <span className="slider-value">{shortDay(props.date)}</span>
+        <span className="slider-label">Date</span>
+        <DatePicker date={props.date} onDate={props.onDate} location={props.location} openUp={props.openUp} />
         <div className="pair">
           <button type="button" className="icon-btn" aria-label="Previous day" onClick={() => props.onDate(addDays(props.date, -1))}>‹</button>
           <button type="button" className="icon-btn" aria-label="Next day" onClick={() => props.onDate(addDays(props.date, 1))}>›</button>

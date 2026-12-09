@@ -199,3 +199,27 @@ legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
 .panels { gap: 7px; }
 .panels .report-btns { gap: 6px; }
 .panels .report-btns .btn { flex: 1 1 auto; padding: 0 6px; white-space: nowrap; font-size: 12.5px; }
+
+/* ---------- Date picker ---------- */
+.date-picker { position: relative; flex: 1; min-width: 0; }
+.date-btn { width: 100%; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); font-size: 14px; font-weight: 600; cursor: pointer; }
+.date-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.date-btn svg { color: var(--purple-text); flex: none; }
+.calendar { position: absolute; top: calc(100% + 6px); left: 0; width: 272px; z-index: 50; padding: 10px; border-radius: 12px; background: var(--panel-solid); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 8px; }
+.calendar.up { top: auto; bottom: calc(100% + 6px); }
+.cal-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+.cal-head .icon-btn { width: 30px; height: 30px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-wd { text-align: center; font-size: 11px; color: var(--muted); padding: 2px 0; }
+.cal-day { position: relative; height: 34px; border: none; border-radius: 8px; background: transparent; font-size: 13px; cursor: pointer; }
+.cal-day:hover { background: rgba(255, 255, 255, 0.08); }
+.cal-day.other { color: rgba(255, 255, 255, 0.35); }
+.cal-day.today { box-shadow: inset 0 0 0 1px var(--purple-light); }
+.cal-day.on { background: var(--purple); color: #fff; }
+.cal-dot { position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; }
+.cal-dot.inline { position: static; display: inline-block; margin: 0 4px 1px 0; background: #2fa84f; vertical-align: middle; }
+.cal-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+.panels .date-btn { height: 32px; font-size: 13px; }
+.time-bar .date-picker { flex: 0 1 200px; }
+.panel:has(.calendar) { position: relative; z-index: 20; }
+.panels .calendar { left: -46px; width: 296px; }
